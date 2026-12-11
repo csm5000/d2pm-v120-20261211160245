@@ -1,0 +1,46 @@
+name: Fetch D2 Path Master v1.2.0
+
+# 用法：
+# 1. 在 GitHub 新建一个公开仓库（New repository，勾选 Public）
+# 2. 进入仓库 → Add file → Create new file → 路径填 .github/workflows/fetch.yml
+#    把本文件全部内容粘贴进去 → Commit
+# 3. 点仓库顶部 Actions 标签 → 左侧选 "Fetch D2 Path Master v1.2.0"
+#    → 右侧 Run workflow → 确认运行
+# 4. 等约 1 分钟，跑完点进那次运行 → 页面底部 Artifacts 里下载 d2pm-v120
+# 5. 把下载的 7z 发给我，我核对版本后按老规矩备份+安装
+
+on:
+  workflow_dispatch:
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download from Google Drive via gdown
+        run: |
+          echo "=== 安装 gdown ==="
+          pip install --quiet gdown
+
+          echo "=== 下载文件 ==="
+          # 这个文件 ID 是作者原地更新的 v1.2.0（与原 v1.0.0 同 ID）
+          gdown --id "1zWHzmX8228JZfF0wq5GNgeH2Hea0pjQi" -O "D2PathMaster_v120.7z" || \
+          curl -L --retry 3 -o "D2PathMaster_v120.7z" \
+            "https://drive.usercontent.google.com/download?id=1zWHzmX8228JZfF0wq5GNgeH2Hea0pjQi&export=download&confirm=t"
+
+          echo "=== 校验文件 ==="
+          ls -la D2PathMaster_v120.7z
+          file D2PathMaster_v120.7z
+          md5sum D2PathMaster_v120.7z
+          python3 -c "
+          import zipfile
+          p='D2PathMaster_v120.7z'
+          print('size bytes:', __import__('os').path.getsize(p))
+          print('magic:', open(p,'rb').read(6).hex(), '(7z 应为 377abcaf271c)')
+          "
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: d2pm-v120
+          path: D2PathMaster_v120.7z
+          retention-days: 7
